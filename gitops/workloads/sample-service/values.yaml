@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: public.ecr.aws/example-org/sample-service
+  tag: "v1.0.0"
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  livenessPath: /healthz
+  readinessPath: /readyz
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    # Example rate-limiting / WAF hook annotations to tailor per workload
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+  hosts:
+    - host: api.example.internal
+      paths:
+        - path: /
+          pathType: Prefix
